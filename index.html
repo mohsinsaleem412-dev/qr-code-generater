@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Modern QR Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/qr-code-styling/lib/qr-code-styling.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url('https://picsum.photos/1200/800?blur=3') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      width: 95%;
+      max-width: 450px;
+      text-align: center;
+    }
+    h2 { margin-bottom: 15px; }
+    input, select, button {
+      margin: 8px 0;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    #preview {
+      margin: 20px auto;
+      width: 220px;
+      height: 220px;
+    }
+    .download-btns {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .download-btns button {
+      flex: 1;
+      margin: 0 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Modern QR Generator</h2>
+    <input type="text" id="qrData" placeholder="Enter link, text or number">
+    <select id="qrStyle">
+      <option value="square">Classic</option>
+      <option value="dots">Dots</option>
+      <option value="rounded">Rounded</option>
+    </select>
+    <input type="color" id="qrColor" value="#000000">
+    <input type="number" id="qrSize" value="500" min="200" max="2000" step="100">
+
+    <div id="preview"></div>
+
+    <div class="download-btns">
+      <button onclick="downloadQR('png')">PNG</button>
+      <button onclick="downloadQR('jpg')">JPG</button>
+      <button onclick="downloadQR('svg')">SVG</button>
+    </div>
+  </div>
+
+  <script>
+    let qrCode = new QRCodeStyling({
+      width: 220,
+      height: 220,
+      data: "Hello",
+      dotsOptions: { type: "square", color: "#000000" },
+      backgroundOptions: { color: "transparent" }
+    });
+
+    qrCode.append(document.getElementById("preview"));
+
+    document.getElementById("qrData").addEventListener("input", e => {
+      qrCode.update({ data: e.target.value });
+    });
+
+    document.getElementById("qrColor").addEventListener("input", e => {
+      qrCode.update({ dotsOptions: { color: e.target.value } });
+    });
+
+    document.getElementById("qrStyle").addEventListener("change", e => {
+      qrCode.update({ dotsOptions: { type: e.target.value } });
+    });
+
+    function downloadQR(format) {
+      let size = parseInt(document.getElementById("qrSize").value) || 500;
+
+      let tempQR = new QRCodeStyling({
+        width: size,
+        height: size,
+        data: document.getElementById("qrData").value || "Hello",
+        dotsOptions: {
+          type: document.getElementById("qrStyle").value,
+          color: document.getElementById("qrColor").value
+        },
+        backgroundOptions: { color: format === "jpg" ? "#ffffff" : "transparent" }
+      });
+
+      tempQR.download({ name: "qr-code", extension: format });
+    }
+  </script>
+</body>
+</html>
